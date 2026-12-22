@@ -1,0 +1,28 @@
+PiComponent As CanvasComponent:
+    Degree: =123
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =200
+    Radius: =100
+    Width: =200
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    Image1 As image:
+        Height: =200
+        Image: |-
+            ="data:image/svg+xml," &
+            EncodeUrl(
+                "<svg viewBox='" & -0.5 * Self.Width & " " & -0.5 * Self.Height & " " & Self.Width & " " & Self.Height & "' xmlns='http://www.w3.org/2000/svg'>" &
+                If(
+                    Parent.Degree < 360
+                    ,
+                    "<path fill='black' d='M 0 0 L 0 " & -1 * Parent.Radius & " A " & Parent.Radius & " " & Parent.Radius & " 0 " & If(Parent.Degree >= 180, "1", "0") & " 1 " & Parent.Radius * Sin(Parent.Degree * Pi() / 180) & " " & -1 * Parent.Radius * Cos(Parent.Degree * Pi() / 180) &" Z' />"
+                    ,
+                    "<circle fill='black' cx='0' cy='0' r='" & Parent.Radius & "' />"
+                ) &
+                "</svg>"
+            )
+        Width: =200
+        ZIndex: =1
+

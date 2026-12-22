@@ -1,0 +1,48 @@
+BarcodeComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =640
+    Width: =640
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    BarcodeScanner1 As barcodeScanner:
+        Height: =Self.Width
+        OnCancel: =Set(ScanResult, Blank())
+        OnScan: |-
+            =Set(
+                ScanResult, 
+                Substitute(
+                    Substitute(
+                        BarcodeScanner1.Value,
+                        Char(13),
+                        ""
+                    ),
+                    Char(10),
+                    ""
+                )
+            )
+        Text: =""
+        Width: =120
+        ZIndex: =1
+
+    ScanIcon As icon.RadarActivityMonitor:
+        Color: =RGBA(255, 255, 255, 1)
+        Height: =Self.Width
+        Icon: =Icon.RadarActivityMonitor
+        OnSelect: =Select(BarcodeScanner1)
+        Width: =120
+        ZIndex: =2
+
+    Label1 As label:
+        BorderThickness: =1
+        Height: =120
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =8
+        PaddingTop: =8
+        Text: =ScanResult
+        Width: =520
+        X: =120
+        ZIndex: =3
+

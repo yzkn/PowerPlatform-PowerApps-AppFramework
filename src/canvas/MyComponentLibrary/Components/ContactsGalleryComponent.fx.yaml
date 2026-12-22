@@ -1,0 +1,433 @@
+ContactsGalleryComponent As CanvasComponent:
+    OnGalleryItemSelected(SelectedItem As String):
+        SelectedItem:
+            Default: =""
+        ThisProperty:
+            Default: =""
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =768
+    OnReset: |
+        =Set(isModalLoadingShowing, true);
+        
+        // Microsoft365からユーザー情報を取得
+        Set(Microsoft365UserList, Office365ユーザー.SearchUserV2().value);
+        
+        Set(
+            Microsoft365UserListUserPhoto,
+            AddColumns(
+                Microsoft365UserList,
+                "UserPhoto",
+                IfError(
+                    Office365ユーザー.UserPhotoV2(
+                        ThisRecord.UserPrincipalName
+                    ),
+                    Blank()
+                ),
+                "Manager",
+                IfError(Office365ユーザー.ManagerV2(ThisRecord.UserPrincipalName), Blank())
+            )
+        );
+        
+        Set(isModalLoadingShowing, false);
+    Width: =768
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    "UserGallery As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver4.0'":
+        Height: =Parent.Height - Self.Y
+        Items: |-
+            =Sort(
+                If(
+                    IsBlank(FilterTextInput.Text),
+                    Filter(Microsoft365UserListUserPhoto, Mail <> Office365ユーザー.MyProfileV2().userPrincipalName),
+                    Filter(
+                        Filter(Microsoft365UserListUserPhoto, Mail <> Office365ユーザー.MyProfileV2().userPrincipalName),
+                        Or(
+                            FilterTextInput.Text in DisplayName,
+                            FilterTextInput.Text in UserPrincipalName
+                        )
+                    )
+                )
+                ,
+                DisplayName
+                ,
+                If(UserListSortDescending, Ascending, Descending)
+            )
+        Layout: =Layout.Vertical
+        OnSelect: =ContactsGalleryComponent.OnGalleryItemSelected(Parent.Selected.UserPrincipalName)
+        TabIndex: =0
+        TemplatePadding: =0
+        TemplateSize: =Min(160, Self.Height - 60)
+        Width: =768
+        Y: =FilterTextInput.Y + FilterTextInput.Height
+        ZIndex: =1
+
+        User_Separator As rectangle:
+            Height: =1
+            OnSelect: =Select(Parent)
+            TabIndex: =0
+            Width: =Parent.TemplateWidth
+            Y: =Parent.TemplateHeight - 1
+            ZIndex: =1
+
+        User_NextArrow As icon.ChevronRight:
+            AccessibleLabel: =Self.Tooltip
+            Height: =60
+            Icon: =Icon.ChevronRight
+            OnSelect: =Select(Parent)
+            PaddingBottom: =10
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =10
+            TabIndex: =0
+            Tooltip: ="項目の詳細の表示"
+            Width: =60
+            X: =Parent.TemplateWidth - Self.Width - 24
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =2
+
+        User_SendMail As icon.ChevronRight:
+            AccessibleLabel: =Self.Tooltip
+            Color: =RGBA(246, 88, 16, 1)
+            Height: =60
+            Icon: =Icon.Mail
+            OnSelect: |-
+                =If(
+                    !IsBlank(ThisItem.Mail)
+                    ,
+                    Launch("mailto:" & ThisItem.Mail ,"subject", "", "body", "")
+                );
+            PaddingBottom: =10
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =10
+            TabIndex: =0
+            Tooltip: ="項目の詳細の表示"
+            Width: =60
+            X: =Parent.TemplateWidth - Self.Width * 2 - 24
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =3
+
+        User_Call As icon.ChevronRight:
+            AccessibleLabel: =Self.Tooltip
+            Color: =RGBA(54, 176, 75, 1)
+            Height: =60
+            Icon: =Icon.Phone
+            OnSelect: |-
+                =If(
+                    !IsBlank(ThisItem.TelephoneNumber),
+                    Launch("tel://" & ThisItem.TelephoneNumber)
+                )
+            PaddingBottom: =10
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =10
+            TabIndex: =0
+            Tooltip: ="項目の詳細の表示"
+            Width: =60
+            X: =Parent.TemplateWidth - Self.Width * 3 - 24
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =4
+
+        User_JobTitle As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =16
+            TabIndex: =0
+            Text: =ThisItem.JobTitle
+            VerticalAlign: =VerticalAlign.Top
+            Width: =User_DisplayName.Width / 3
+            X: =User_Department.X + User_Department.Width
+            Y: =User_Mail.Y + User_Mail.Height + 4
+            ZIndex: =5
+
+        User_Department As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =16
+            TabIndex: =0
+            Text: =ThisItem.Department
+            VerticalAlign: =VerticalAlign.Top
+            Width: =User_DisplayName.Width * 2 / 3
+            X: =User_Image.X * 2 + User_Image.Width
+            Y: =User_Mail.Y + User_Mail.Height + 4
+            ZIndex: =6
+
+        User_Mail As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =12
+            TabIndex: =0
+            Text: =ThisItem.Mail
+            VerticalAlign: =VerticalAlign.Top
+            Width: =User_DisplayName.Width
+            X: =User_Image.X * 2 + User_Image.Width
+            Y: =User_DisplayName.Y + User_DisplayName.Height + 4
+            ZIndex: =7
+
+        User_DisplayName As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            TabIndex: =0
+            Text: =ThisItem.DisplayName
+            VerticalAlign: =VerticalAlign.Top
+            Width: =Parent.TemplateWidth - User_Image.Y * 2 - User_Image.Width - 60*4
+            X: =User_Image.X * 2 + User_Image.Width
+            Y: =User_Image.Y * 2
+            ZIndex: =8
+
+        User_DefaultIcon As icon.Person:
+            Color: =RGBA(179, 179, 179, 1)
+            Height: =User_Image.Height
+            Icon: =Icon.Person
+            PaddingBottom: =Self.PaddingTop
+            PaddingLeft: =Self.PaddingTop
+            PaddingRight: =Self.PaddingTop
+            PaddingTop: =User_Image.Width / 4
+            TabIndex: =0
+            Visible: =IsBlank(ThisItem.UserPhoto)
+            Width: =User_Image.Width
+            X: =User_Image.X
+            Y: =User_Image.Y
+            ZIndex: =9
+
+        User_Image As image:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderThickness: =1
+            Height: =128
+            Image: =ThisItem.UserPhoto
+            OnSelect: =Select(Parent)
+            TabIndex: =0
+            Visible: =!IsBlank(ThisItem.UserPhoto)
+            Width: =128
+            X: =Self.Y
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =10
+
+    UserLabel As label:
+        Fill: =RGBA(204, 231, 246, 1)
+        Height: =56
+        PaddingBottom: =8
+        PaddingLeft: =32
+        PaddingRight: =8
+        PaddingTop: =8
+        Size: =12
+        TabIndex: =0
+        Text: ="Members"
+        Width: =Parent.Width
+        X: =0 * 0
+        Y: =MyGallery.Y + MyGallery.Height + 64
+        ZIndex: =2
+
+    "MyGallery As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver4.0'":
+        Height: =160
+        Items: |-
+            =Filter(
+                Microsoft365UserListUserPhoto,
+                UserPrincipalName = Office365ユーザー.MyProfileV2().userPrincipalName
+            )
+        Layout: =Layout.Vertical
+        OnSelect: =ContactsGalleryComponent.OnGalleryItemSelected(Parent.Selected.UserPrincipalName)
+        TabIndex: =0
+        TemplatePadding: =0
+        TemplateSize: =160
+        Width: =768
+        Y: =MyLabel.Y + MyLabel.Height
+        ZIndex: =3
+
+        My_Separator As rectangle:
+            Height: =1
+            OnSelect: =Select(Parent)
+            TabIndex: =0
+            Width: =Parent.TemplateWidth
+            Y: =Parent.TemplateHeight - 1
+            ZIndex: =1
+
+        My_NextArrow As icon.ChevronRight:
+            AccessibleLabel: =Self.Tooltip
+            Height: =60
+            Icon: =Icon.ChevronRight
+            OnSelect: =Select(Parent)
+            PaddingBottom: =10
+            PaddingLeft: =10
+            PaddingRight: =10
+            PaddingTop: =10
+            TabIndex: =0
+            Tooltip: ="項目の詳細の表示"
+            Width: =60
+            X: =Parent.TemplateWidth - Self.Width - 5
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =2
+
+        My_JobTitle As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            TabIndex: =0
+            Text: =ThisItem.JobTitle
+            VerticalAlign: =VerticalAlign.Top
+            Width: =My_DisplayName.Width * 1 / 3
+            X: =My_Department.X + My_Department.Width
+            Y: =My_Mail.Y + My_Mail.Height + 4
+            ZIndex: =3
+
+        My_Department As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            TabIndex: =0
+            Text: =ThisItem.Department
+            VerticalAlign: =VerticalAlign.Top
+            Width: =My_DisplayName.Width * 2 / 3
+            X: =My_Image.X * 2 + My_Image.Width
+            Y: =My_Mail.Y + My_Mail.Height + 4
+            ZIndex: =4
+
+        My_Mail As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            TabIndex: =0
+            Text: =ThisItem.Mail
+            VerticalAlign: =VerticalAlign.Top
+            Width: =My_DisplayName.Width
+            X: =My_Image.X * 2 + My_Image.Width
+            Y: =My_DisplayName.Y + My_DisplayName.Height + 4
+            ZIndex: =5
+
+        My_DisplayName As label:
+            Height: =Self.Size * 1.8
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            TabIndex: =0
+            Text: =ThisItem.DisplayName
+            VerticalAlign: =VerticalAlign.Top
+            Width: =Parent.TemplateWidth - My_Image.Width - 104
+            X: =My_Image.X * 2 + My_Image.Width
+            Y: =My_Image.Y * 2
+            ZIndex: =6
+
+        My_DefaultIcon As icon.Person:
+            Color: =RGBA(179, 179, 179, 1)
+            Height: =My_Image.Height
+            Icon: =Icon.Person
+            PaddingBottom: =Self.PaddingTop
+            PaddingLeft: =Self.PaddingTop
+            PaddingRight: =Self.PaddingTop
+            PaddingTop: =My_Image.Width / 4
+            TabIndex: =0
+            Visible: =IsBlank(ThisItem.UserPhoto)
+            Width: =My_Image.Width
+            X: =My_Image.X
+            Y: =My_Image.Y
+            ZIndex: =7
+
+        My_Image As image:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderThickness: =1
+            Height: =128
+            Image: =ThisItem.UserPhoto
+            OnSelect: =Select(Parent)
+            TabIndex: =0
+            Visible: =!IsBlank(ThisItem.UserPhoto)
+            Width: =128
+            X: =Self.Y
+            Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+            ZIndex: =8
+
+    MyLabel As label:
+        Fill: =RGBA(204, 231, 246, 1)
+        Height: =72
+        PaddingBottom: =8
+        PaddingLeft: =32
+        PaddingRight: =8
+        PaddingTop: =8
+        Size: =12
+        TabIndex: =0
+        Text: ="Me"
+        Width: =Parent.Width
+        X: =0 * 0
+        ZIndex: =4
+
+    FilterTextInput As text:
+        Default: =""
+        Height: =48
+        HintText: ="フィルタリング"
+        PaddingLeft: =12 + Self.Height
+        Width: =480
+        X: =Parent.Width - Self.Width
+        Y: =UserLabel.Y + 4
+        ZIndex: =5
+
+    FilterIcon As icon.Filter:
+        Height: =FilterTextInput.Height
+        Icon: =Icon.Filter
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =8
+        PaddingTop: =8
+        TabIndex: =0
+        Width: =FilterTextInput.Height
+        X: =FilterTextInput.X
+        Y: =FilterTextInput.Y
+        ZIndex: =6
+
+    SortIcon As icon.ArrowsUpDown:
+        Height: =48
+        Icon: =Icon.Sort
+        OnSelect: =Set(UserListSortDescending, !UserListSortDescending)
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =8
+        PaddingTop: =8
+        TabIndex: =0
+        Width: =48
+        X: =FilterTextInput.X - Self.Width
+        Y: =FilterTextInput.Y
+        ZIndex: =7
+
+    ContactsGalleryLoadingRectangle As rectangle:
+        Fill: =RGBA(0,0,0,0.75)
+        Height: =If(isModalLoadingShowing, Parent.Height, 0)
+        Visible: =isModalLoadingShowing
+        Width: =If(isModalLoadingShowing, Parent.Width, 0)
+        ZIndex: =8
+
+    ContactsGalleryLoadingImage As image:
+        Height: =If(isModalLoadingShowing, Parent.Height / 8, 0)
+        Image: =spinner
+        Visible: =isModalLoadingShowing
+        Width: =Self.Height
+        X: =If(isModalLoadingShowing, (Parent.Width - Self.Width) / 2, 0)
+        Y: =If(isModalLoadingShowing, (Parent.Height - Self.Height) / 2, 0)
+        ZIndex: =9
+

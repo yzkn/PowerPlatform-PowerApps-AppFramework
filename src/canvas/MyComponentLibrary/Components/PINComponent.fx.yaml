@@ -1,0 +1,72 @@
+PINComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =320
+    OnReset: |-
+        =Set(_Value, "");
+        Set(__Value, "");
+        Set(
+            NumberButtons,
+            Shuffle(
+                Table(
+                    {Key: 0},
+                    {Key: 1},
+                    {Key: 2},
+                    {Key: 3},
+                    {Key: 4},
+                    {Key: 5},
+                    {Key: 6},
+                    {Key: 7},
+                    {Key: 8},
+                    {Key: 9}
+                )
+            )
+        );
+    Value: =__Value
+    Width: =240
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    NumbersGallery As gallery.galleryVertical:
+        Height: =320
+        Items: =NumberButtons
+        Layout: =Layout.Vertical
+        TemplatePadding: =0
+        TemplateSize: =80
+        Width: =240
+        WrapCount: =3
+        ZIndex: =1
+
+        NumberButton As button:
+            Height: =60
+            OnSelect: =Set(_Value, _Value & Self.Text)
+            Text: =ThisItem.Key
+            Width: =60
+            X: =10
+            Y: =10
+            ZIndex: =1
+
+    EnterButton As button:
+        Fill: =RGBA(54, 176, 75, 1)
+        Height: =60
+        HoverFill: =ColorFade(Self.Fill, 20%)
+        OnSelect: |-
+            =Set(__Value, _Value);
+            Set(_Value, "");
+        Text: ="○"
+        Width: =60
+        X: =NumbersGallery.TemplateWidth * 2 + NumberButton.X
+        Y: =NumbersGallery.TemplateHeight * 3 + NumberButton.Y
+        ZIndex: =2
+
+    BackSpaceButton As button:
+        Fill: =RGBA(255, 0, 0, 1)
+        Height: =60
+        HoverFill: =ColorFade(Self.Fill, 20%)
+        OnSelect: =Set(_Value, Left(_Value, Len(_Value) - 1));
+        Text: ="←"
+        Width: =60
+        X: =NumbersGallery.TemplateWidth * 1 + NumberButton.X
+        Y: =NumbersGallery.TemplateHeight * 3 + NumberButton.Y
+        ZIndex: =3
+

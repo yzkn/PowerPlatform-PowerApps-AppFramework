@@ -1,0 +1,371 @@
+MainScreen As screen:
+    OnVisible: |
+        =Reset(Audio_error); Set(PlaySoundError, false);
+        Reset(Audio_pi); Set(PlaySoundPi, false);
+        Reset(Audio_success); Set(PlaySoundSuccess, false);
+        
+        Set(IsInitializeVisible, false);
+        
+        If(
+            !MainScreenInitialized
+            ,
+        
+            // 起動音とスプラッシュを出す。待ち時間は SplushTimer が測り、終わったら初期化処理を始める
+            Set(MainScreenInitialized, true);
+            Set(PlaySoundPi, true);
+            UpdateContext({isSplushing: true});
+        );
+
+    Label1 As label:
+        Height: =240
+        Overflow: =Overflow.Scroll
+        Size: =8
+        Text: |-
+            ="起動の流れ:
+            
+            1. App.StartScreen が最初の画面を決める（メンテナンス中 → MaintenanceModeScreen、?path=about → AboutScreen、それ以外 → MainScreen）
+            2. MainScreen.OnVisible が、初回だけ起動音とスプラッシュを出す
+            3. SplushTimer が 3 秒後にスプラッシュを閉じ、InitializeComponent を動かす
+            "
+        Width: =628
+        X: =736
+        Y: =528
+        ZIndex: =1
+
+    Header As HeaderComponent:
+        BackIconVisible: =false
+        ZIndex: =2
+
+    HeaderTimer As timer:
+        AutoStart: =true
+        BorderThickness: =0
+        Duration: =500
+        Fill: =Header.HeaderFill
+        Height: =Header.Height
+        OnSelect: =
+        OnTimerEnd: =Set(nowString, Now())
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =8
+        PaddingTop: =8
+        RadiusBottomLeft: =0
+        RadiusBottomRight: =0
+        RadiusTopLeft: =0
+        RadiusTopRight: =0
+        Repeat: =true
+        Size: =12
+        Text: |-
+            =Text(nowString, "yyyy/mm/dd") & Char(13) & Char(10) & Text(nowString, "hh:mm:ss")
+        Width: =Self.Height * 2
+        X: =Parent.Width - Self.Height - Self.Width
+        Y: =0 * 0
+        ZIndex: =3
+
+    Initialize As InitializeComponent:
+        KeyApp: ="MyApp"
+        Visible: =IsInitializeVisible
+        X: =-1.5 * Self.Width
+        Y: =-1 * Self.Height
+        ZIndex: =13
+
+    SplushTimer As timer:
+        AutoStart: =false
+        Duration: =3000
+        Height: =0
+        OnTimerEnd: |-
+            =UpdateContext({isSplushing: false});
+            Set(IsInitializeVisible, true)
+        Repeat: =false
+        Start: =isSplushing
+        TabIndex: =-1
+        Visible: =false
+        Width: =0
+        X: =0 * 0
+        Y: =0 * 0
+        ZIndex: =19
+
+    Menu As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =13
+
+        MenuRectangle As rectangle:
+            BorderColor: =RGBA(255, 255, 255, 1)
+            BorderThickness: =1
+            Height: =64 * ( 1 + CountRows(MenuItems)) + 3
+            TabIndex: =-1
+            Visible: =IsMainMenuVisible
+            Width: =360
+            X: =Parent.Width - Self.Width - 1
+            Y: =Header.Height + 1
+            ZIndex: =4
+
+        MenuItemUser_Rectangle As rectangle:
+            BorderColor: =RGBA(255, 255, 255, 1)
+            Fill: =RGBA(215, 223, 240, 1)
+            Height: =64 - 4
+            TabIndex: =-1
+            Visible: =IsMainMenuVisible
+            Width: =MenuRectangle.Width - 8
+            X: =MenuRectangle.X + 4
+            Y: =MenuRectangle.Y + 64 * 0 + 2
+            ZIndex: =5
+
+        MenuItemUser_SuffixLabel As label:
+            Align: =Align.Right
+            Height: =MenuItemUser_Rectangle.Height
+            PaddingBottom: =4
+            PaddingLeft: =4
+            PaddingRight: =4
+            PaddingTop: =4
+            Size: =10
+            TabIndex: =-1
+            Text: ="さんとしてログインしています" & If(IsAppAdministrators, "(管理者)")
+            Tooltip: =
+            VerticalAlign: =VerticalAlign.Bottom
+            Visible: =IsMainMenuVisible
+            Width: =MenuItemUser_Rectangle.Width
+            X: =MenuItemUser_Rectangle.X
+            Y: =MenuItemUser_Rectangle.Y
+            ZIndex: =6
+
+        MenuItemUser_Label As label:
+            FocusedBorderThickness: =2
+            Height: =MenuItemUser_Rectangle.Height
+            OnSelect: |-
+                =If(
+                    !IsBlank(AppPref.ContactsAppId),
+                    Launch("/providers/Microsoft.PowerApps/apps/" & AppPref.ContactsAppId, {}, LaunchTarget.New)
+                )
+            PaddingBottom: =4
+            PaddingLeft: =16 + MenuItemUser_Icon.Width
+            PaddingRight: =16
+            PaddingTop: =4
+            Size: =20
+            TabIndex: =0
+            Text: =Office365ユーザー.MyProfileV2().displayName
+            Tooltip: =
+            Visible: =IsMainMenuVisible
+            Width: =MenuItemUser_Rectangle.Width
+            X: =MenuItemUser_Rectangle.X
+            Y: =MenuItemUser_Rectangle.Y
+            ZIndex: =7
+
+        MenuItemUser_Icon As icon.Person:
+            Height: =MenuItemUser_Label.Height
+            Icon: =Icon.Person
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            TabIndex: =-1
+            Visible: =IsMainMenuVisible
+            Width: =MenuItemUser_Label.Height
+            X: =MenuItemUser_Label.X
+            Y: =MenuItemUser_Label.Y
+            ZIndex: =8
+
+        "MenuGallery As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver4.0'":
+            AccessibleLabel: ="メニュー"
+            FocusedBorderThickness: =2
+            Height: =64 * CountRows(MenuItems)
+            Items: =MenuItems
+            Layout: =Layout.Vertical
+            OnSelect: |-
+                =If(
+                    MenuGallery.Selected.Key = "About", Navigate(AboutScreen, Fade),
+                
+                    If(
+                        MenuGallery.Selected.Key = "Log", Launch("/providers/Microsoft.PowerApps/apps/" & AppPref.LogViewerId, {App: AppName}, LaunchTarget.New),
+                
+                        If(AppPref.DebugMode, Log.Run(
+                            Text(Now(), UTC),
+                            LookUp(LogLevels, Name="Error").Name,
+                            "NotImplemented",
+                            KeySolution,
+                            KeyApp,
+                            "",
+                            "MenuGallery.OnSelect",
+                            ""
+                        ));
+                    )
+                
+                )
+            ShowScrollbar: =false
+            TabIndex: =0
+            TemplatePadding: =0
+            TemplateSize: =64
+            Visible: =IsMainMenuVisible
+            Width: =360
+            X: =MenuRectangle.X + 4
+            Y: =MenuRectangle.Y + 2 + 64 * 1
+            ZIndex: =9
+
+            Menu_Rectangle As rectangle:
+                Fill: =RGBA(255, 255, 255, 1)
+                Height: =Parent.TemplateHeight - 4
+                OnSelect: =Select(Parent)
+                Width: =Parent.TemplateWidth - 8
+                Y: =1
+                ZIndex: =1
+
+            Menu_Title As label:
+                FontWeight: =FontWeight.Normal
+                Height: =Menu_Rectangle.Height
+                OnSelect: =Select(Parent)
+                PaddingBottom: =4
+                PaddingLeft: =16 + Menu_Icon.Width
+                PaddingRight: =16
+                PaddingTop: =4
+                Text: =ThisItem.Text
+                Width: =Menu_Rectangle.Width
+                ZIndex: =2
+
+            Menu_Icon As icon.Add:
+                Height: =60
+                Icon: =ThisItem.Icon
+                OnSelect: =Select(Parent)
+                PaddingBottom: =8
+                PaddingLeft: =8
+                PaddingRight: =8
+                PaddingTop: =8
+                Width: =60
+                ZIndex: =3
+
+    Sounds As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =13
+
+        Audio_success As audioPlayback:
+            AccessibleLabel: ="成功の音"
+            AutoStart: =If(PlaySoundSuccess,true,false)
+            Height: =48
+            Media: =success
+            OnEnd: =Set(PlaySoundSuccess, false);
+            Start: =
+            TabIndex: =-1
+            Width: =120
+            X: =2 * Self.Width
+            Y: =-1.5 * Self.Height
+            ZIndex: =10
+
+        Audio_error As audioPlayback:
+            AccessibleLabel: ="エラーの音"
+            AutoStart: =If(PlaySoundError,true,false)
+            Height: =48
+            Media: =error
+            OnEnd: =Set(PlaySoundError, false);
+            Start: =
+            TabIndex: =-1
+            Width: =120
+            X: =1 * Self.Width
+            Y: =-1.5 * Self.Height
+            ZIndex: =11
+
+        Audio_pi As audioPlayback:
+            AccessibleLabel: ="起動の音"
+            AutoStart: =If(PlaySoundPi,true,false)
+            Height: =48
+            Media: =pi
+            OnEnd: =Set(PlaySoundPi, false);
+            Start: =
+            TabIndex: =-1
+            Width: =120
+            X: =0 * Self.Width
+            Y: =-1.5 * Self.Height
+            ZIndex: =12
+
+    Loading As ModalLoadingComponent:
+        Height: =If(Loading.IsModalLoadingShowing, Max(App.Height, App.DesignHeight), 0)
+        IsModalLoadingShowing: =isLoading
+        Width: =If(Loading.IsModalLoadingShowing, Max(App.Width, App.DesignWidth), 0)
+        ZIndex: =14
+
+    Splush As ModalSplushComponent:
+        Height: =If(Splush.IsModalSplushShowing, Max(App.Height, App.DesignHeight), 0)
+        IsModalSplushShowing: =isSplushing
+        ModalWindowFormFill: =RGBA(0, 0, 0, 1)
+        ModalWindowImageSrc: |-
+            =// リソースを取得する
+            First(First(Filter(Resources, Key="Yakata/Image/Splush")).Attachments).Value
+        Width: =If(Splush.IsModalSplushShowing, Max(App.Width, App.DesignWidth), 0)
+        ZIndex: =15
+
+    BlueLightCutFilter As rectangle:
+        Fill: =RGBA(255, 144, 0, 0.16)
+        Height: =If(AppPref.BlueLightCutMode, Parent.Height, 0)
+        TabIndex: =-1
+        Visible: =AppPref.BlueLightCutMode
+        Width: =If(AppPref.BlueLightCutMode, Parent.Width, 0)
+        X: =0*0
+        Y: =0*0
+        ZIndex: =16
+
+    dtaNews As dataTable.datatable:
+        BorderStyle: =BorderStyle.Solid
+        BorderThickness: =1
+        DisplayMode: =DisplayMode.Edit
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =300
+        Items: =SortByColumns(News, "createdon", Descending)
+        Width: =Parent.Width - Self.X *2
+        X: =lblNews.X
+        Y: =lblNews.Y +lblNews.Height
+        ZIndex: =17
+
+        "'作成日列(_C)1' As dataTableColumn.dateTimeColumn":
+            AutoWidth: =false
+            DisplayMode: =DisplayMode.Edit
+            FieldDisplayName: ="作成日"
+            FieldName: ="createdon"
+            FieldVariantName: ="dateTimeColumn"
+            Height: =Parent.Height
+            LayoutHeight: =Parent.Height
+            Order: =4
+            Text: =Text(ThisItem.作成日,DateTimeFormat.LongDateTime)
+            Width: =200
+            X: =1046
+            Y: =0
+            ZIndex: =5
+
+        "'Subject列(_C)1' As dataTableColumn.textualColumn":
+            AutoWidth: =false
+            DisplayMode: =DisplayMode.Edit
+            FieldDisplayName: ="Subject"
+            FieldName: ="ya_subject"
+            FieldVariantName: ="textualColumn"
+            Height: =Parent.Height
+            LayoutHeight: =Parent.Height
+            Order: =2
+            Text: =ThisItem.Subject
+            Width: =300
+            X: =0
+            Y: =0
+            ZIndex: =6
+
+        "'Message列(_C)1' As dataTableColumn.textualColumn":
+            DisplayMode: =DisplayMode.Edit
+            FieldDisplayName: ="Message"
+            FieldName: ="ya_message"
+            FieldVariantName: ="textualColumn"
+            Height: =Parent.Height
+            LayoutHeight: =Parent.Height
+            Order: =3
+            Text: =ThisItem.Message
+            Width: =100
+            X: =0
+            Y: =0
+            ZIndex: =7
+
+    lblNews As label:
+        Size: =10
+        Text: ="お知らせ"
+        X: =64
+        Y: =128
+        ZIndex: =18
+

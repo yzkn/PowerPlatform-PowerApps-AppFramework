@@ -1,0 +1,71 @@
+CameraComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =640
+    Width: =640
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    Camera1 As camera:
+        Camera: =CameraDropdown.Selected.Id
+        Height: =280
+        OnSelect: =Collect(Photos, Self.Photo)
+        StreamRate: =1
+        Width: =360
+        X: =0*0
+        Y: =CameraDropdown.Y + CameraDropdown.Height + 8
+        ZIndex: =1
+
+    "PhotoGallery As gallery.'BrowseLayout_Vertical_OneImageTwoColumnVariant_ver4.0'":
+        Height: =Parent.Height
+        Items: =Photos
+        Layout: =Layout.Vertical
+        TemplatePadding: =4
+        TemplateSize: =180
+        Width: =280
+        X: =Parent.Width - Self.Width
+        Y: =0*0
+        ZIndex: =2
+
+        Photo As image:
+            Height: =Parent.TemplateHeight
+            Image: =If(!IsBlank(ThisItem.Url), ThisItem.Url, SampleImage)
+            OnSelect: =Select(Parent)
+            Width: =Parent.TemplateWidth
+            ZIndex: =1
+
+        Label3 As label:
+            OnSelect: =Select(Parent)
+            Text: =ThisItem.Url
+            X: =40
+            Y: =40
+            ZIndex: =2
+
+    ShotButton As button:
+        OnSelect: =Collect(Photos, Camera1.Stream)
+        Size: =8
+        Text: ="Shot"
+        Width: =60
+        X: =CameraDropdown.X + CameraDropdown.Width + 16
+        Y: =CameraDropdown.Y
+        ZIndex: =3
+
+    ClearButton As button:
+        Color: =RGBA(0, 0, 0, 1)
+        Fill: =RGBA(255, 255, 255, 1)
+        OnSelect: =Clear(Photos)
+        Size: =8
+        Text: ="Clear"
+        Width: =60
+        X: =ShotButton.X + ShotButton.Width + 4
+        Y: =ShotButton.Y
+        ZIndex: =4
+
+    CameraDropdown As dropdown:
+        Items: =Camera1.AvailableDevices
+        Size: =8
+        Width: =200
+        X: =0*0
+        Y: =0*0
+        ZIndex: =5
+

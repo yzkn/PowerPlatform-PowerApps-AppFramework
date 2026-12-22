@@ -1,0 +1,144 @@
+ModalDialogComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =768 // If(ModalDialogComponent.IsModalDialogShowing, Max(App.Height, App.DesignHeight))
+    IsModalDialogCancelClicked: =_IsModalDialogCancelClicked
+    IsModalDialogOkClicked: =_IsModalDialogOkClicked
+    IsModalDialogShowing: =true
+    ModalDialogBackgroundFill: =RGBA(0, 0, 0, 0.6)
+    ModalDialogCancelLabel: ="Cancel"
+    ModalDialogFormFill: =RGBA(255, 255, 255, 1)
+    ModalDialogLabel: =""
+    ModalDialogOkLabel: ="OK"
+    ModalDialogType: ="テキスト"
+    ModalDialogTypes: |-
+        =Table({Type: "Error"}, {Type: "Warn"}, {Type: "Success"}, {Type: "Info"}, {Type: "Help"}, {Type: "Debug"})
+    Width: =1344 // If(ModalDialogComponent.IsModalDialogShowing, Max(App.Width, App.DesignWidth))
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    ModalDialogBackgroundRectangle As rectangle:
+        Fill: =ModalDialogComponent.ModalDialogBackgroundFill
+        Height: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Height, 0)
+        Visible: =ModalDialogComponent.IsModalDialogShowing
+        Width: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Width, 0)
+        X: =0 * 0
+        Y: =Self.X
+        ZIndex: =1
+
+    ModalDialogFormRectangle As rectangle:
+        Fill: =ModalDialogComponent.ModalDialogFormFill
+        Height: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Height / 2, 0)
+        Visible: =ModalDialogComponent.IsModalDialogShowing
+        Width: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Width / 2)
+        X: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Width / 4, 0)
+        Y: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Height / 4, 0)
+        ZIndex: =2
+
+    ModalDialogFormLabel As label:
+        Height: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Height * 3 / 8, 0)
+        PaddingBottom: =8
+        PaddingLeft: =16
+        PaddingRight: =8
+        PaddingTop: =8
+        Text: =ModalDialogComponent.ModalDialogLabel
+        Visible: =ModalDialogComponent.IsModalDialogShowing
+        Width: =If(ModalDialogComponent.IsModalDialogShowing, ModalDialogFormRectangle.Width - ModalDialogCircle.Width - 128)
+        X: =If(ModalDialogComponent.IsModalDialogShowing, ModalDialogCircle.X + ModalDialogCircle.Width + 64, 0)
+        Y: =If(ModalDialogComponent.IsModalDialogShowing, Parent.Height / 4, 0)
+        ZIndex: =3
+
+    ModalDialogCircle As circle:
+        Fill: =RGBA(230, 230, 230, 1)
+        Height: =192
+        Visible: =ModalDialogComponent.IsModalDialogShowing
+        Width: =Self.Height
+        X: =ModalDialogFormRectangle.X + 64
+        Y: =ModalDialogFormLabel.Y + ( ModalDialogFormLabel.Height - Self.Height )/ 2
+        ZIndex: =4
+
+    ModalDialogError As icon.CancelBadge:
+        Color: =RGBA(255, 0, 0, 1)
+        Fill: =ModalDialogFormRectangle.Fill
+        Height: =192
+        Icon: =Icon.CancelBadge
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, ModalDialogComponent.ModalDialogType = "Error")
+        Width: =Self.Height
+        X: =ModalDialogFormRectangle.X + 64
+        Y: =ModalDialogFormLabel.Y + ( ModalDialogFormLabel.Height - Self.Height )/ 2
+        ZIndex: =5
+
+    ModalDialogWarn As icon.Error:
+        Color: =RGBA(255, 191, 0, 1)
+        Fill: =ModalDialogFormRectangle.Fill
+        Height: =192
+        Icon: =Icon.Error
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, ModalDialogComponent.ModalDialogType = "Warn")
+        Width: =Self.Height
+        X: =ModalDialogFormRectangle.X + 64
+        Y: =ModalDialogFormLabel.Y + ( ModalDialogFormLabel.Height - Self.Height )/ 2
+        ZIndex: =6
+
+    ModalDialogSuccess As icon.CheckBadge:
+        Color: =RGBA(54, 176, 75, 1)
+        Fill: =ModalDialogFormRectangle.Fill
+        Height: =192
+        Icon: =Icon.CheckBadge
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, ModalDialogComponent.ModalDialogType = "Success")
+        Width: =Self.Height
+        X: =ModalDialogFormRectangle.X + 64
+        Y: =ModalDialogFormLabel.Y + ( ModalDialogFormLabel.Height - Self.Height )/ 2
+        ZIndex: =7
+
+    ModalDialogInfo As icon.Information:
+        Color: =RGBA(39, 113, 194, 1)
+        Fill: =ModalDialogFormRectangle.Fill
+        Height: =192
+        Icon: =Icon.Information
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, ModalDialogComponent.ModalDialogType = "Info")
+        Width: =Self.Height
+        X: =ModalDialogFormRectangle.X + 64
+        Y: =ModalDialogFormLabel.Y + ( ModalDialogFormLabel.Height - Self.Height )/ 2
+        ZIndex: =8
+
+    ModalDialogHelp As icon.Medical:
+        Color: =RGBA(109, 49, 162, 1)
+        Fill: =ModalDialogFormRectangle.Fill
+        Height: =192
+        Icon: =Icon.Help
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, ModalDialogComponent.ModalDialogType = "Help")
+        Width: =Self.Height
+        X: =ModalDialogFormRectangle.X + 64
+        Y: =ModalDialogFormLabel.Y + ( ModalDialogFormLabel.Height - Self.Height )/ 2
+        ZIndex: =9
+
+    ModalDialogDebug As icon.Medical:
+        Color: =RGBA(109, 49, 162, 1)
+        Fill: =ModalDialogFormRectangle.Fill
+        Height: =192
+        Icon: =Icon.Medical
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, ModalDialogComponent.ModalDialogType = "Debug")
+        Width: =Self.Height
+        X: =ModalDialogFormRectangle.X + 64
+        Y: =ModalDialogFormLabel.Y + ( ModalDialogFormLabel.Height - Self.Height )/ 2
+        ZIndex: =10
+
+    ModalDialogOkButton As button:
+        OnSelect: =Set(_IsModalDialogOkClicked, !_IsModalDialogOkClicked)
+        Text: =ModalDialogComponent.ModalDialogOkLabel
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, !IsBlank(ModalDialogComponent.ModalDialogOkLabel))
+        X: =ModalDialogFormLabel.X + 16
+        Y: =ModalDialogFormLabel.Y + ModalDialogFormLabel.Height + 16
+        ZIndex: =11
+
+    ModalDialogCancelButton As button:
+        BorderColor: =ModalDialogOkButton.Fill
+        Color: =ModalDialogOkButton.Fill
+        Fill: =White
+        OnSelect: =Set(_IsModalDialogCancelClicked, !_IsModalDialogCancelClicked)
+        Text: =ModalDialogComponent.ModalDialogCancelLabel
+        Visible: =And(ModalDialogComponent.IsModalDialogShowing, !IsBlank(ModalDialogComponent.ModalDialogCancelLabel))
+        X: =ModalDialogFormLabel.X + ModalDialogFormLabel.Width - Self.Width - 16
+        Y: =ModalDialogFormLabel.Y + ModalDialogFormLabel.Height + 16
+        ZIndex: =12
+

@@ -1,0 +1,24 @@
+MaintenanceModeScreen As screen:
+    OnVisible: |-
+        =    Set(
+                String_IsMaintenanceMode,
+                If(
+                    !IsBlank(LookUp(Strings, And(Key="IsMaintenanceMode", Language=Language()), Value)),
+                    LookUp(Strings, And(Key="IsMaintenanceMode", Language=Language()), Value),
+                    LookUp(Strings, And(Key="IsMaintenanceMode", Language=""), Value)
+                )
+            );
+
+    MaintenanceMode_Label As label:
+        Align: =Align.Center
+        FocusedBorderThickness: =2
+        Height: =Parent.Height
+        OnSelect: =Exit()
+        Size: =20
+        TabIndex: =0
+        Text: =String_IsMaintenanceMode
+        Width: =Parent.Width
+        X: =0*0
+        Y: =0 * 0
+        ZIndex: =1
+

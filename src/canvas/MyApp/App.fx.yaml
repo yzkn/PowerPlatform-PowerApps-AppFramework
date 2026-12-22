@@ -1,0 +1,18 @@
+App As appinfo:
+    BackEnabled: =false
+    ConfirmExit: =true
+    ConfirmExitMessage: =AppName & "を終了しますか？"
+    OnStart: =
+    StartScreen: |-
+        =// 最初の画面を決める。StartScreen ではグローバル変数を使えないので、設定はテーブルから直接読む
+        If(
+            Lower(Coalesce(
+                LookUp(Preferences, Key="MyApp/MaintenanceMode").Value,
+                LookUp(Preferences, Key="Yakata/MaintenanceMode").Value
+            )) = "true",
+            MaintenanceModeScreen,
+            // https://apps.powerapps.com/play/<app-id>?path=about
+            Lower(Param("path")) = "about",
+            AboutScreen,
+            MainScreen
+        )

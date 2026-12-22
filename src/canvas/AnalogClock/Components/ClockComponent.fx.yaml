@@ -1,0 +1,109 @@
+ClockComponent As CanvasComponent:
+    ClockFill: =RGBA(255, 255, 255, 1)
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =640
+    HourFill: =RGBA(0, 0, 0, 1)
+    MinuteFill: =RGBA(0, 0, 0, 1)
+    SecondFill: =RGBA(255, 0, 0, 1)
+    Width: =640
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    Hour As icon.VerticalLine:
+        Color: =ClockComponent.HourFill
+        Height: =Self.Width
+        Icon: =Icon.VerticalLine
+        PaddingBottom: =Self.Height / 2
+        Rotation: =360 * (Hour(CurrentTime) + Minute(CurrentTime) / 60 + Second(CurrentTime) / 3600) / 12
+        Width: =Minute.Width * 1.4
+        X: =( Parent.Width - Self.Width ) / 2
+        Y: =( Parent.Height - Self.Height ) / 2
+        ZIndex: =1
+
+    HourCircle As image:
+        Height: =Self.Width
+        Image: ='circle-white-60'
+        Width: =Parent.Width
+        X: =( Parent.Width - Self.Width ) / 2
+        Y: =Self.X
+        ZIndex: =2
+
+    Minute As icon.VerticalLine:
+        Color: =ClockComponent.MinuteFill
+        Height: =Self.Width
+        Icon: =Icon.VerticalLine
+        PaddingBottom: =Self.Height / 2
+        PaddingTop: =Parent.Height / 8
+        Rotation: =360 * ( Minute(CurrentTime) / 60 + Second(CurrentTime) / 3600 )
+        Width: =Second.Width * 1.2
+        X: =( Parent.Width - Self.Width ) / 2
+        Y: =( Parent.Height - Self.Height ) / 2
+        ZIndex: =3
+
+    MinuteCircle As image:
+        Height: =Self.Width
+        Image: ='circle-white'
+        Width: =Parent.Width
+        X: =( Parent.Width - Self.Width ) / 2
+        Y: =Self.X
+        ZIndex: =4
+
+    Second As icon.VerticalLine:
+        Color: =ClockComponent.SecondFill
+        Height: =Self.Width
+        Icon: =Icon.VerticalLine
+        PaddingBottom: =Self.Height / 2
+        PaddingRight: =Self.PaddingLeft
+        PaddingTop: =Self.Height / 8
+        Rotation: =360 * ( (Second(CurrentTime) + Value(Text(CurrentTime,"fff")) / 1000) / 60)
+        Width: =Parent.Width * 1.34
+        X: =( Parent.Width - Self.Width ) / 2
+        Y: =( Parent.Height - Self.Height ) / 2
+        ZIndex: =5
+
+    SecondCircle As image:
+        Height: =Self.Width
+        Image: ='circle-white'
+        Width: =Parent.Width
+        X: =( Parent.Width - Self.Width ) / 2
+        Y: =Self.X
+        ZIndex: =6
+
+    CenterCircle As circle:
+        Fill: =RGBA(153, 153, 153, 1)
+        Height: =Self.Width
+        Width: =Parent.Width / 12
+        X: =( Parent.Width - Self.Width ) / 2
+        Y: =( Parent.Height - Self.Height ) / 2
+        ZIndex: =7
+
+    ClockTimer As timer:
+        AutoStart: =true
+        Duration: =20
+        Height: =0
+        OnTimerEnd: =Set(CurrentTime, Now())
+        Repeat: =true
+        Text: |-
+            =Text(CurrentTime, "hh:mm:ss.fff")
+        Width: =0
+        X: =-1
+        Y: =-1
+        ZIndex: =8
+
+    Day As label:
+        Align: =Align.Center
+        BorderColor: =RGBA(0, 0, 0, 1)
+        BorderThickness: =3
+        Height: =60
+        PaddingBottom: =8
+        PaddingLeft: =16
+        PaddingRight: =16
+        PaddingTop: =8
+        Size: =21
+        Text: =If(!IsBlank(CurrentTime), Text(CurrentTime,"dd"), "88")
+        Width: =80
+        X: =Parent.Width * 2 / 3
+        Y: =Parent.Height * 2 / 3
+        ZIndex: =9
+
