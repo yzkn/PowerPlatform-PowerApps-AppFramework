@@ -34,7 +34,7 @@ MainScreen As screen:
 
     Header As HeaderComponent:
         BackIconVisible: =false
-        ZIndex: =2
+        ZIndex: =4
 
     HeaderTimer As timer:
         AutoStart: =true
@@ -54,19 +54,20 @@ MainScreen As screen:
         RadiusTopRight: =0
         Repeat: =true
         Size: =12
+        TabIndex: =-1
         Text: |-
             =Text(nowString, "yyyy/mm/dd") & Char(13) & Char(10) & Text(nowString, "hh:mm:ss")
         Width: =Self.Height * 2
         X: =Parent.Width - Self.Height - Self.Width
         Y: =0 * 0
-        ZIndex: =3
+        ZIndex: =5
 
     Initialize As InitializeComponent:
         KeyApp: ="MyApp"
         Visible: =IsInitializeVisible
         X: =-1.5 * Self.Width
         Y: =-1 * Self.Height
-        ZIndex: =13
+        ZIndex: =15
 
     SplushTimer As timer:
         AutoStart: =false
@@ -82,14 +83,14 @@ MainScreen As screen:
         Width: =0
         X: =0 * 0
         Y: =0 * 0
-        ZIndex: =19
+        ZIndex: =21
 
     Menu As group:
         Height: =5
         Width: =5
         X: =40
         Y: =40
-        ZIndex: =13
+        ZIndex: =15
 
         MenuRectangle As rectangle:
             BorderColor: =RGBA(255, 255, 255, 1)
@@ -100,7 +101,7 @@ MainScreen As screen:
             Width: =360
             X: =Parent.Width - Self.Width - 1
             Y: =Header.Height + 1
-            ZIndex: =4
+            ZIndex: =6
 
         MenuItemUser_Rectangle As rectangle:
             BorderColor: =RGBA(255, 255, 255, 1)
@@ -111,7 +112,7 @@ MainScreen As screen:
             Width: =MenuRectangle.Width - 8
             X: =MenuRectangle.X + 4
             Y: =MenuRectangle.Y + 64 * 0 + 2
-            ZIndex: =5
+            ZIndex: =7
 
         MenuItemUser_SuffixLabel As label:
             Align: =Align.Right
@@ -129,7 +130,7 @@ MainScreen As screen:
             Width: =MenuItemUser_Rectangle.Width
             X: =MenuItemUser_Rectangle.X
             Y: =MenuItemUser_Rectangle.Y
-            ZIndex: =6
+            ZIndex: =8
 
         MenuItemUser_Label As label:
             FocusedBorderThickness: =2
@@ -151,7 +152,7 @@ MainScreen As screen:
             Width: =MenuItemUser_Rectangle.Width
             X: =MenuItemUser_Rectangle.X
             Y: =MenuItemUser_Rectangle.Y
-            ZIndex: =7
+            ZIndex: =9
 
         MenuItemUser_Icon As icon.Person:
             Height: =MenuItemUser_Label.Height
@@ -165,7 +166,7 @@ MainScreen As screen:
             Width: =MenuItemUser_Label.Height
             X: =MenuItemUser_Label.X
             Y: =MenuItemUser_Label.Y
-            ZIndex: =8
+            ZIndex: =10
 
         "MenuGallery As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver4.0'":
             AccessibleLabel: ="メニュー"
@@ -201,7 +202,7 @@ MainScreen As screen:
             Width: =360
             X: =MenuRectangle.X + 4
             Y: =MenuRectangle.Y + 2 + 64 * 1
-            ZIndex: =9
+            ZIndex: =11
 
             Menu_Rectangle As rectangle:
                 Fill: =RGBA(255, 255, 255, 1)
@@ -224,6 +225,9 @@ MainScreen As screen:
                 ZIndex: =2
 
             Menu_Icon As icon.Add:
+                AccessibleLabel: =Coalesce(ThisItem.Text, ThisItem.Key)
+                FocusedBorderColor: =RGBA(0, 18, 107, 1)
+                FocusedBorderThickness: =4
                 Height: =60
                 Icon: =ThisItem.Icon
                 OnSelect: =Select(Parent)
@@ -231,6 +235,7 @@ MainScreen As screen:
                 PaddingLeft: =8
                 PaddingRight: =8
                 PaddingTop: =8
+                TabIndex: =0
                 Width: =60
                 ZIndex: =3
 
@@ -239,7 +244,7 @@ MainScreen As screen:
         Width: =5
         X: =40
         Y: =40
-        ZIndex: =13
+        ZIndex: =15
 
         Audio_success As audioPlayback:
             AccessibleLabel: ="成功の音"
@@ -252,7 +257,7 @@ MainScreen As screen:
             Width: =120
             X: =2 * Self.Width
             Y: =-1.5 * Self.Height
-            ZIndex: =10
+            ZIndex: =12
 
         Audio_error As audioPlayback:
             AccessibleLabel: ="エラーの音"
@@ -265,7 +270,7 @@ MainScreen As screen:
             Width: =120
             X: =1 * Self.Width
             Y: =-1.5 * Self.Height
-            ZIndex: =11
+            ZIndex: =13
 
         Audio_pi As audioPlayback:
             AccessibleLabel: ="起動の音"
@@ -278,13 +283,13 @@ MainScreen As screen:
             Width: =120
             X: =0 * Self.Width
             Y: =-1.5 * Self.Height
-            ZIndex: =12
+            ZIndex: =14
 
     Loading As ModalLoadingComponent:
         Height: =If(Loading.IsModalLoadingShowing, Max(App.Height, App.DesignHeight), 0)
         IsModalLoadingShowing: =isLoading
         Width: =If(Loading.IsModalLoadingShowing, Max(App.Width, App.DesignWidth), 0)
-        ZIndex: =14
+        ZIndex: =16
 
     Splush As ModalSplushComponent:
         Height: =If(Splush.IsModalSplushShowing, Max(App.Height, App.DesignHeight), 0)
@@ -294,7 +299,7 @@ MainScreen As screen:
             =// リソースを取得する
             First(First(Filter(Resources, Key="Yakata/Image/Splush")).Attachments).Value
         Width: =If(Splush.IsModalSplushShowing, Max(App.Width, App.DesignWidth), 0)
-        ZIndex: =15
+        ZIndex: =17
 
     BlueLightCutFilter As rectangle:
         Fill: =RGBA(255, 144, 0, 0.16)
@@ -304,7 +309,7 @@ MainScreen As screen:
         Width: =If(AppPref.BlueLightCutMode, Parent.Width, 0)
         X: =0*0
         Y: =0*0
-        ZIndex: =16
+        ZIndex: =18
 
     dtaNews As dataTable.datatable:
         BorderStyle: =BorderStyle.Solid
@@ -316,7 +321,7 @@ MainScreen As screen:
         Width: =Parent.Width - Self.X *2
         X: =lblNews.X
         Y: =lblNews.Y +lblNews.Height
-        ZIndex: =17
+        ZIndex: =2
 
         "'作成日列(_C)1' As dataTableColumn.dateTimeColumn":
             AutoWidth: =false
@@ -367,5 +372,5 @@ MainScreen As screen:
         Text: ="お知らせ"
         X: =64
         Y: =128
-        ZIndex: =18
+        ZIndex: =3
 

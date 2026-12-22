@@ -16,7 +16,7 @@ MaintenanceModeScreen As screen:
         OnSelect: =Exit()
         Size: =20
         TabIndex: =0
-        Text: =String_IsMaintenanceMode
+        Text: =Coalesce(String_IsMaintenanceMode, "メンテナンス中です。しばらくしてから開き直してください")
         Width: =Parent.Width
         X: =0*0
         Y: =0 * 0

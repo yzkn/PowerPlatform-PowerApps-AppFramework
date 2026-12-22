@@ -15,7 +15,7 @@ InitializeComponent As CanvasComponent:
         Default: =Parent.Visible
         Height: |
             =40
-        OnCheck: =Select(InitializeFunction)
+        OnCheck: =If(!IsInitializeStarted, Set(IsInitializeStarted, true); Select(InitializeFunction))
         ShowLabel: =true
         TabIndex: =-1
         Width: =80
@@ -196,6 +196,7 @@ InitializeComponent As CanvasComponent:
             // Set(InitializeComponentInitialized, true);
             // 
         Size: =10
+        TabIndex: =-1
         Text: ="Initialize"
         Width: =80
         Y: =40

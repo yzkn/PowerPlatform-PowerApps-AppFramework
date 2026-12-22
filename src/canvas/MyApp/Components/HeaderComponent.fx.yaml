@@ -20,6 +20,8 @@ HeaderComponent As CanvasComponent:
 
     HeaderProfileImage As image:
         AccessibleLabel: =If(IsMainMenuVisible, "メニューを閉じる", "メニューを開く")
+        FocusedBorderColor: =Color.White
+        FocusedBorderThickness: =4
         Height: =HeaderComponent.Height
         Image: =If(!IsBlank(Office365ユーザー.UserPhotoV2(Office365ユーザー.MyProfileV2().userPrincipalName)), Office365ユーザー.UserPhotoV2(Office365ユーザー.MyProfileV2().userPrincipalName))
         OnSelect: =Set(IsMainMenuVisible, !IsMainMenuVisible)
