@@ -1,0 +1,515 @@
+ContactsDetailComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =1366
+    OnLoadingFinished: =""
+    OnLoadingStarted: =""
+    OnReset: |-
+        =Set(isModalLoadingShowing, true);
+        
+        // Microsoft365からユーザー情報を取得
+        Set(Microsoft365UserList, Office365ユーザー.SearchUserV2().value);
+        
+        Set(
+            Microsoft365UserListUserPhoto,
+            AddColumns(
+                Microsoft365UserList,
+                "UserPhoto",
+                IfError(
+                    Office365ユーザー.UserPhotoV2(
+                        ThisRecord.UserPrincipalName
+                    ),
+                    Blank()
+                ),
+                "Manager",
+                IfError(Office365ユーザー.ManagerV2(ThisRecord.UserPrincipalName), Blank())
+            )
+        );
+        
+        Set(Detail, First(Filter(Microsoft365UserListUserPhoto, UserPrincipalName=Self.TargetItem)));
+        
+        Set(isModalLoadingShowing, false);
+    TargetItem: =""
+    Width: =768
+    X: =0
+    Y: =0
+    ZIndex: =2
+
+    Extended_Label As label:
+        Fill: =RGBA(204, 231, 246, 1)
+        Height: =48 * 1
+        PaddingBottom: =8
+        PaddingLeft: =32
+        PaddingRight: =8
+        PaddingTop: =8
+        Size: =12
+        TabIndex: =0
+        Text: ="Extended"
+        Width: =Parent.Width
+        X: =0 * 0
+        Y: =ManagerButton.Y + ManagerButton.Height + 48
+        ZIndex: =1
+
+    SubordinateButton As icon.People:
+        Icon: =Icon.People
+        TabIndex: =0
+        Tooltip: |-
+            =If(
+                !IsEmpty(
+                    Filter(Microsoft365UserListUserPhoto, Manager.userPrincipalName=Detail.UserPrincipalName)
+                ),
+                Left(
+                    Concat(Filter(Microsoft365UserListUserPhoto, Manager.userPrincipalName=Detail.UserPrincipalName), Mail & ";"),
+                    Len(Concat(Filter(Microsoft365UserListUserPhoto, Manager.userPrincipalName=Detail.UserPrincipalName), Mail & ";")) - 1
+                )
+            )
+        X: =ManagerButton.X + ManagerButton.Width + 64
+        Y: =ManagerButton.Y
+        ZIndex: =2
+
+    ManagerButton As icon.Person:
+        Color: =RGBA(109, 49, 162, 1)
+        Icon: =Icon.Person
+        TabIndex: =0
+        Tooltip: |-
+            =If(
+                !IsBlank(Detail.Manager.mail),
+                Detail.Manager.displayName & " ( " & Detail.Manager.mail & " )"
+            )
+        X: =Parent.Width / 12
+        Y: =Organization_Label.Y + Organization_Label.Height + 24
+        ZIndex: =3
+
+    Organization_Label As label:
+        Fill: =RGBA(204, 231, 246, 1)
+        Height: =48 * 1
+        PaddingBottom: =8
+        PaddingLeft: =32
+        PaddingRight: =8
+        PaddingTop: =8
+        Size: =12
+        TabIndex: =0
+        Text: ="Organization"
+        Width: =Parent.Width
+        X: =0 * 0
+        Y: =OfficeLocation_Value.Y + OfficeLocation_Value.Height + 48
+        ZIndex: =4
+
+    NameGroup As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =22
+
+        SurName_Value As text:
+            BorderThickness: =1
+            Default: =Detail.Surname
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 3
+            X: =GivenName_Value.X
+            Y: =GivenName_Value.Y + GivenName_Value.Height + 16
+            ZIndex: =25
+
+        GivenName_Value As text:
+            BorderThickness: =1
+            Default: =Detail.GivenName
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 3
+            X: =Parent.Width / 3
+            Y: =Name_Label.Y + Name_Label.Height + 24
+            ZIndex: =27
+
+        UserPhoto_DefaultIcon As icon.Person:
+            Color: =RGBA(179, 179, 179, 1)
+            Height: =UserPhoto_Image.Height
+            Icon: =Icon.Person
+            TabIndex: =0
+            Visible: =IsEmpty(Detail.UserPhoto)
+            Width: =UserPhoto_Image.Width
+            X: =UserPhoto_Image.X
+            Y: =UserPhoto_Image.Y
+            ZIndex: =28
+
+        UserPhoto_Image As image:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderThickness: =1
+            Height: =144
+            Image: =Detail.UserPhoto
+            TabIndex: =0
+            Width: =144
+            X: =Parent.Width / 12
+            Y: =Name_Label.Y + Name_Label.Height + 24
+            ZIndex: =29
+
+        AccountEnabledIcon As icon.Cancel:
+            Color: =RGBA(255, 0, 0, 1)
+            Height: =UserPhoto_Image.Height / 4
+            Icon: =Icon.Cancel
+            TabIndex: =0
+            Visible: =!Detail.AccountEnabled
+            Width: =UserPhoto_Image.Width / 4
+            X: =UserPhoto_Image.X + UserPhoto_Image.Width * 3 / 4
+            Y: =UserPhoto_Image.Y + UserPhoto_Image.Height * 3 / 4
+            ZIndex: =30
+
+        Name_Label As label:
+            Fill: =RGBA(204, 231, 246, 1)
+            Height: =48 * 1
+            PaddingBottom: =8
+            PaddingLeft: =32
+            PaddingRight: =8
+            PaddingTop: =8
+            Size: =12
+            TabIndex: =0
+            Text: ="Name"
+            Width: =Parent.Width
+            X: =0 * 0
+            ZIndex: =32
+
+    SkypeButton As icon.Mail:
+        Color: =RGBA(1, 171, 238, 1)
+        Icon: =Icon.Phone
+        OnSelect: |-
+            =If(
+                !IsBlank(Address_Value.Text)
+                ,
+                Launch(
+                    "skype:" & Address_Value.Text & "?call"
+                )
+            );
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =8
+        PaddingTop: =8
+        TabIndex: =0
+        Tooltip: ="Skype"
+        X: =OwaCreateScheduleButton.X + OwaCreateScheduleButton.Width + 8
+        Y: =Address_Value.Y
+        ZIndex: =24
+
+    TeamsChatButton As icon.Post:
+        Color: =RGBA(109, 49, 162, 1)
+        Icon: =Icon.Post
+        OnSelect: |-
+            =If(
+                !IsBlank(Address_Value.Text)
+                ,
+                Launch(
+                    "https://teams.microsoft.com/l/chat/0/0",
+                    "users", Address_Value.Text,
+                    "topicName", "トピック",
+                    "message", "メッセージ")
+            )
+        TabIndex: =0
+        Tooltip: ="Teams chat"
+        X: =Address_Value.X + Address_Value.Width + 8
+        Y: =Address_Value.Y
+        ZIndex: =26
+
+    AddressGroup As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =31
+
+        OfficeLocation_Value As text:
+            BorderThickness: =1
+            Default: =Detail.OfficeLocation
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width * 3 / 4
+            X: =Parent.Width / 12
+            Y: =CompanyName_Value.Y + CompanyName_Value.Height + 16
+            ZIndex: =5
+
+        JobTitle_Value As text:
+            BorderThickness: =1
+            Default: =Detail.JobTitle
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 4
+            X: =Department_Value.X + Department_Value.Width
+            Y: =CompanyName_Value.Y
+            ZIndex: =6
+
+        Department_Value As text:
+            BorderThickness: =1
+            Default: =Detail.Department
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 4
+            X: =CompanyName_Value.X + CompanyName_Value.Width
+            Y: =CompanyName_Value.Y
+            ZIndex: =7
+
+        CompanyName_Value As text:
+            BorderThickness: =1
+            Default: =Detail.CompanyName
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 4
+            X: =Parent.Width / 12
+            Y: =PostalCode_Value.Y + PostalCode_Value.Height + 16
+            ZIndex: =8
+
+        City_Value As text:
+            BorderThickness: =1
+            Default: =Detail.City
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 4
+            X: =Country_Value.X + Country_Value.Width
+            Y: =Address_Label.Y + Address_Label.Height + 24
+            ZIndex: =9
+
+        Country_Value As text:
+            BorderThickness: =1
+            Default: =Detail.Country
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 4
+            X: =PostalCode_Value.X + PostalCode_Value.Width
+            Y: =Address_Label.Y + Address_Label.Height + 24
+            ZIndex: =10
+
+        PostalCode_Value As text:
+            BorderThickness: =1
+            Default: =Detail.PostalCode
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 4
+            X: =Parent.Width / 12
+            Y: =Address_Label.Y + Address_Label.Height + 24
+            ZIndex: =11
+
+        Address_Label As label:
+            Fill: =RGBA(204, 231, 246, 1)
+            Height: =48 * 1
+            PaddingBottom: =8
+            PaddingLeft: =32
+            PaddingRight: =8
+            PaddingTop: =8
+            Size: =12
+            TabIndex: =0
+            Text: ="Work place"
+            Width: =Parent.Width
+            X: =0 * 0
+            Y: =Phone_Value.Y + Phone_Value.Height + 48
+            ZIndex: =20
+
+    ContactsDetailLoadingRectangle As rectangle:
+        Fill: =RGBA(0,0,0,0.75)
+        Height: =If(isModalLoadingShowing, Parent.Height, 0)
+        Visible: =isModalLoadingShowing
+        Width: =If(isModalLoadingShowing, Parent.Width, 0)
+        ZIndex: =33
+
+    ContactGroup As group:
+        Height: =5
+        Width: =5
+        X: =40
+        Y: =40
+        ZIndex: =33
+
+        SmsButton As icon.Message:
+            Color: =RGBA(0, 134, 208, 1)
+            Icon: =Icon.Message
+            OnSelect: |-
+                =If(
+                    !IsBlank(Mobile_Value.Text)
+                    ,
+                    Launch("sms://" & Mobile_Value.Text)
+                )
+            TabIndex: =0
+            Tooltip: ="SMS"
+            X: =MobileButton.X + MobileButton.Width + 8
+            Y: =Mobile_Value.Y
+            ZIndex: =12
+
+        MobileButton As icon.Mobile:
+            Color: =RGBA(0, 134, 208, 1)
+            Icon: =Icon.Mobile
+            OnSelect: |-
+                =If(
+                    !IsBlank(Mobile_Value.Text)
+                    ,
+                    Launch("tel://" & Mobile_Value.Text)
+                )
+            TabIndex: =0
+            Tooltip: ="Call"
+            X: =Mobile_Value.X + Mobile_Value.Width + 8
+            Y: =SmsButton.Y
+            ZIndex: =13
+
+        Mobile_Value As text:
+            BorderThickness: =1
+            Default: =Detail.mobilePhone
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 5
+            X: =CallButton.X + CallButton.Width + 32
+            Y: =Phone_Value.Y
+            ZIndex: =14
+
+        CallButton As icon.Phone:
+            Color: =RGBA(54, 176, 75, 1)
+            Icon: =Icon.Phone
+            OnSelect: |-
+                =If(
+                    !IsBlank(Phone_Value.Text)
+                    ,
+                    Launch("tel://" & Phone_Value.Text)
+                )
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            TabIndex: =0
+            Tooltip: ="Call"
+            X: =Phone_Value.X + Phone_Value.Width + 8
+            Y: =Phone_Value.Y
+            ZIndex: =15
+
+        Phone_Value As text:
+            BorderThickness: =1
+            Default: =Detail.TelephoneNumber
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width / 5
+            X: =Parent.Width / 12
+            Y: =Address_Value.Y + Address_Value.Height + 24
+            ZIndex: =16
+
+        OwaSendMailButton As icon.Mail:
+            Color: =RGBA(56, 96, 178, 1)
+            Icon: =Icon.Send
+            OnSelect: |-
+                =If(
+                    !IsBlank(Address_Value.Text)
+                    ,
+                    Launch("https://outlook.office.com/mail/deeplink/compose?subject=新規メール&body=新規メッセージ&to="&Address_Value.Text)
+                );
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            TabIndex: =0
+            Tooltip: ="OWA"
+            X: =SendMailButton.X + SendMailButton.Width + 8
+            Y: =Address_Value.Y
+            ZIndex: =17
+
+        SendMailButton As icon.Mail:
+            Color: =RGBA(246, 88, 16, 1)
+            Icon: =Icon.Mail
+            OnSelect: |-
+                =If(
+                    !IsBlank(Address_Value.Text)
+                    ,
+                    Launch("mailto:" & Detail.Mail ,"subject", "", "body", "")
+                );
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            TabIndex: =0
+            Tooltip: |-
+                ="mailto:"
+            X: =TeamsChatButton.X + TeamsChatButton.Width + 8
+            Y: =TeamsChatButton.Y
+            ZIndex: =18
+
+        Address_Value As text:
+            BorderThickness: =1
+            Default: =Detail.Mail
+            Height: =64 * 1
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =Parent.Width * 1 / 3
+            X: =Parent.Width / 12
+            Y: =Contact_Label.Y + Contact_Label.Height + 24
+            ZIndex: =19
+
+        Contact_Label As label:
+            Fill: =RGBA(204, 231, 246, 1)
+            Height: =48 * 1
+            PaddingBottom: =8
+            PaddingLeft: =32
+            PaddingRight: =8
+            PaddingTop: =8
+            Size: =12
+            TabIndex: =0
+            Text: ="Contact"
+            Width: =Parent.Width
+            X: =0 * 0
+            Y: =SurName_Value.Y + SurName_Value.Height + 48
+            ZIndex: =21
+
+        OwaCreateScheduleButton As icon.Mail:
+            Color: =RGBA(56, 96, 178, 1)
+            Icon: =Icon.AddToCalendar
+            OnSelect: |-
+                =If(
+                    !IsBlank(Address_Value.Text)
+                    ,
+                    Launch(
+                        "https://outlook.office.com/calendar/deeplink/compose?subject=新規イベント&body=イベントの内容&location=&online=1&cc=&to=" & Address_Value.Text
+                    )
+                );
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            TabIndex: =0
+            Tooltip: ="OWA"
+            X: =OwaSendMailButton.X + OwaSendMailButton.Width + 8
+            Y: =Address_Value.Y
+            ZIndex: =23
+
+    ContactsDetailLoadingImage As image:
+        Height: =If(isModalLoadingShowing, Parent.Height / 8, 0)
+        Image: =spinner
+        Visible: =isModalLoadingShowing
+        Width: =Self.Height
+        X: =If(isModalLoadingShowing, (Parent.Width - Self.Width) / 2, 0)
+        Y: =If(isModalLoadingShowing, (Parent.Height - Self.Height) / 2, 0)
+        ZIndex: =34
+

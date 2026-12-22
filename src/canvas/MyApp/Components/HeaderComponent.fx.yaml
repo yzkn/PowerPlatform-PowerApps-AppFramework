@@ -1,0 +1,65 @@
+HeaderComponent As CanvasComponent:
+    BackIconVisible: =true
+    Fill: =RGBA(0, 0, 0, 0)
+    HeaderFill: =RGBA(56, 96, 178, 1)
+    HeaderHeight: =64
+    Height: =If(!IsBlank(Self.HeaderHeight), Self.HeaderHeight, 64)
+    OnReset: =Set(IsMainMenuVisible, false);
+    Width: =Max(App.Width, App.DesignWidth)
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    HeaderRectangle As rectangle:
+        Fill: =HeaderComponent.HeaderFill
+        Height: =HeaderComponent.Height
+        OnSelect: =
+        Width: =Parent.Width
+        Y: =0 * 0
+        ZIndex: =1
+
+    HeaderProfileImage As image:
+        AccessibleLabel: =If(IsMainMenuVisible, "メニューを閉じる", "メニューを開く")
+        FocusedBorderColor: =Color.White
+        FocusedBorderThickness: =4
+        Height: =HeaderComponent.Height
+        Image: =If(!IsBlank(Office365ユーザー.UserPhotoV2(Office365ユーザー.MyProfileV2().userPrincipalName)), Office365ユーザー.UserPhotoV2(Office365ユーザー.MyProfileV2().userPrincipalName))
+        OnSelect: =Set(IsMainMenuVisible, !IsMainMenuVisible)
+        TabIndex: =0
+        Width: =Self.Height
+        X: =Parent.Width - Self.Width
+        Y: =0*0
+        ZIndex: =3
+
+    HeaderAppNameLabel As label:
+        Color: =RGBA(255, 255, 255, 1)
+        Height: =HeaderComponent.Height
+        OnSelect: =
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =8
+        PaddingTop: =8
+        Size: =18
+        Text: =AppName
+        Width: =400
+        X: =HeaderBackIcon.Width
+        Y: =0 * 0
+        ZIndex: =8
+
+    HeaderBackIcon As icon.ChevronLeft:
+        AccessibleLabel: ="戻る"
+        Color: =RGBA(255, 255, 255, 1)
+        Height: =HeaderComponent.Height
+        Icon: =Icon.ChevronLeft
+        OnSelect: =Back()
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =8
+        PaddingTop: =8
+        TabIndex: =0
+        Visible: =HeaderComponent.BackIconVisible
+        Width: =Self.Height
+        X: =0 * 0
+        Y: =0 * 0
+        ZIndex: =9
+

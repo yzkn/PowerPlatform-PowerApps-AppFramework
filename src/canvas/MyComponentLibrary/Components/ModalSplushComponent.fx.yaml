@@ -1,0 +1,59 @@
+ModalSplushComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =If(ModalSplushComponent.IsModalSplushShowing, Max(App.Height, App.DesignHeight))
+    IsModalSplushShowing: =true
+    ModalSplushBackgroundFill: =RGBA(0, 0, 0, 0.6)
+    ModalWindowFormFill: =RGBA(255, 255, 255, 1)
+    ModalWindowImage: =
+    ModalWindowImageSrc: =""
+    ModalWindowLabel: =""
+    Width: =If(ModalSplushComponent.IsModalSplushShowing, Max(App.Width, App.DesignWidth))
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    ModalSplushBackgroundRectangle As rectangle:
+        Fill: =ModalSplushComponent.ModalSplushBackgroundFill
+        Height: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Height, 0)
+        Visible: =ModalSplushComponent.IsModalSplushShowing
+        Width: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Width, 0)
+        X: =0 * 0
+        Y: =Self.X
+        ZIndex: =1
+
+    ModalSplushFormRectangle As rectangle:
+        Fill: =ModalSplushComponent.ModalWindowFormFill
+        Height: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Height * 3 / 4, 0)
+        Visible: =ModalSplushComponent.IsModalSplushShowing
+        Width: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Width * 3 / 4)
+        X: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Width / 8, 0)
+        Y: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Height / 8, 0)
+        ZIndex: =2
+
+    ModalSplushFormImage As image:
+        Height: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Height * 3 / 4, 0)
+        Image: |-
+            =If(
+                !IsBlank(ModalSplushComponent.ModalWindowImage),
+                ModalSplushComponent.ModalWindowImage,
+                If(
+                    !IsBlank(ModalSplushComponent.ModalWindowImageSrc),
+                    ModalSplushComponent.ModalWindowImageSrc
+                )
+            )
+        ImagePosition: =ImagePosition.Fill
+        Visible: =ModalSplushComponent.IsModalSplushShowing
+        Width: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Width * 3 / 4)
+        X: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Width / 8, 0)
+        Y: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Height / 8, 0)
+        ZIndex: =3
+
+    ModalSplushFormLabel As label:
+        Height: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Height * 3 / 4, 0)
+        Text: =ModalSplushComponent.ModalWindowLabel
+        Visible: =ModalSplushComponent.IsModalSplushShowing
+        Width: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Width * 3 / 4)
+        X: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Width / 8, 0)
+        Y: =If(ModalSplushComponent.IsModalSplushShowing, Parent.Height / 8, 0)
+        ZIndex: =4
+

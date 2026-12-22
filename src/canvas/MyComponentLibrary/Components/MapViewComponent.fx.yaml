@@ -1,0 +1,322 @@
+MapViewComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =768
+    OnReset: =
+    Width: =1334
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    MapAreaRectangle As rectangle:
+        BorderColor: =RGBA(0, 0, 0, 1)
+        BorderThickness: =1
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =RectangleGallery.Height
+        Width: =RectangleGallery.Width
+        X: =RectangleGallery.X
+        Y: =RectangleGallery.Y
+        ZIndex: =1
+
+    CircleGallery As gallery.galleryVertical:
+        Default: =First(MapCircleItems)
+        Height: =RectangleGallery.Height
+        Items: =MapCircleItems
+        Layout: =Layout.Vertical
+        ShowScrollbar: =false
+        TemplatePadding: =0
+        TemplateSize: =0 * 0
+        Width: =RectangleGallery.Width
+        X: =RectangleGallery.X
+        Y: =RectangleGallery.Y
+        ZIndex: =2
+
+        Circle As circle:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderThickness: =1
+            Fill: =If(!IsBlank(ThisItem.Color), ThisItem.Color, Color.Transparent)
+            Height: =CircleGallery.Height * ThisItem.H
+            OnSelect: =Select(Parent)
+            Width: =CircleGallery.Width * ThisItem.W
+            X: =CircleGallery.Width * ThisItem.X
+            Y: =CircleGallery.Height * ThisItem.Y - ThisItem.Index
+            ZIndex: =1
+
+        CircleLabel As label:
+            Align: =Align.Center
+            Height: =Circle.Height
+            OnSelect: =Select(Parent)
+            Text: =ThisItem.Label
+            Width: =Circle.Width
+            X: =Circle.X
+            Y: =Circle.Y
+            ZIndex: =2
+
+    RectangleGallery As gallery.galleryVertical:
+        Default: =First(MapRectangleItems)
+        Height: =600
+        Items: =MapRectangleItems
+        Layout: =Layout.Vertical
+        ShowScrollbar: =false
+        TemplatePadding: =0
+        TemplateSize: =0 * 0
+        Width: =1334
+        Y: =80
+        ZIndex: =3
+
+        Rectangle As rectangle:
+            BorderColor: =RGBA(0, 0, 0, 1)
+            BorderThickness: =1
+            Fill: =If(!IsBlank(ThisItem.Color), ThisItem.Color, Color.Transparent)
+            Height: =RectangleGallery.Height * ThisItem.H
+            OnSelect: =Select(Parent)
+            Width: =RectangleGallery.Width * ThisItem.W
+            X: =RectangleGallery.Width * ThisItem.X
+            Y: =RectangleGallery.Height * ThisItem.Y - ThisItem.Index
+            ZIndex: =1
+
+        RectangleLabel As label:
+            Align: =Align.Center
+            Height: =Rectangle.Height
+            OnSelect: =Select(Parent)
+            Text: =ThisItem.Label
+            Width: =Rectangle.Width
+            X: =Rectangle.X
+            Y: =Rectangle.Y
+            ZIndex: =2
+
+    UserGallery_1 As gallery.galleryVertical:
+        Default: =First(Filter(MapUserItems, !IsBlank(Lat), !IsBlank(Lon)))
+        Height: =RectangleGallery.Height
+        Items: =Filter(MapUserItems, !IsBlank(Lat), !IsBlank(Lon))
+        Layout: =Layout.Vertical
+        ShowScrollbar: =false
+        TemplatePadding: =0
+        TemplateSize: =0 * 0
+        Width: =RectangleGallery.Width
+        X: =RectangleGallery.X
+        Y: =RectangleGallery.Y
+        ZIndex: =4
+
+        UserImage As image:
+            Height: =1
+            Image: =ThisItem.ProfileImage
+            OnSelect: =Select(Parent)
+            Width: =60
+            X: =UserGallery_1.Width * ThisItem.X
+            Y: =UserGallery_1.Height * ThisItem.Y - ThisItem.Index
+            ZIndex: =1
+
+        UserLabel_1 As label:
+            Align: =Align.Center
+            Height: =1
+            OnSelect: =Select(Parent)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Size: =8
+            Text: =ThisItem.DisplayName
+            VerticalAlign: =VerticalAlign.Bottom
+            Width: =UserImage.Width
+            X: =UserImage.X
+            Y: =UserImage.Y
+            ZIndex: =2
+
+        UserPresenceIcon As icon.Heart:
+            Color: =ThisItem.Color
+            Fill: =Transparent
+            Height: =1
+            Icon: =Icon.EmojiSmile
+            OnSelect: =Select(Parent)
+            PaddingRight: =4
+            PaddingTop: =4
+            Width: =24
+            X: =UserImage.X + UserImage.Width - Self.Width
+            Y: =UserImage.Y
+            ZIndex: =3
+
+    UpdateMapView As button:
+        OnSelect: |
+            =// 部屋：定義
+            ClearCollect(
+                ItemStatuses,
+                {UPN: "room2001@" & OurDomain, Color: RGBA(255, 0, 0, 1)},
+                {UPN: "room2003@" & OurDomain, Color: RGBA(255, 192, 0, 1)},
+                {UPN: "room2011@" & OurDomain, Color: RGBA(255, 0, 0, 1)},
+                {UPN: "room0104@" & OurDomain, Color: RGBA(0, 255, 232, 1)}
+            );
+            
+            // ユーザー：定義
+            ClearCollect(
+                UserStatuses,
+                {UPN: "admin@" & OurDomain, Color: RGBA(0, 255, 0, 1), Floor: 20, Lat: 35.681236, Lon: 139.767125}
+            );
+            
+            
+            
+            // 部屋：処理
+            Set(
+                _MapItems,
+                DropColumns(Ungroup(AddColumns(Filter(ConstMapItems, Floor=FloorDropdown.Selected.Result), "status", Filter(RenameColumns(ItemStatuses, "UPN", "UPN2"), UPN = UPN2)), "status"), "UPN2")
+            );
+            
+            Clear(MapRectangleItems);
+            Clear(MapCircleItems);
+            ForAll(Filter(_MapItems, Shape="Rectangle"), Collect(MapRectangleItems, {Index: CountRows(MapRectangleItems), UPN: UPN, Label: Label, Floor: Floor, Shape: Shape, X: X, Y: Y, W: W, H: H, Color: Color}));
+            ForAll(Filter(_MapItems, Shape="Circle"), Collect(MapCircleItems, {Index: CountRows(MapCircleItems), UPN: UPN, Label: Label, Floor: Floor, Shape: Shape, X: X, Y: Y, W: W, H: H, Color: Color}));
+            
+            // ユーザー：処理
+            Set(
+                __UserItems,
+                DropColumns(Ungroup(AddColumns(ConstUserItems, "status", Filter(UserStatuses, UserPrincipalName = UPN)), "status"), "UPN")
+            );
+            
+            Set(
+                _UserItems,
+                AddColumns(
+                    Filter(__UserItems, Floor=FloorDropdown.Selected.Result),
+                    "X", If(
+                        !IsBlank(ThisRecord.Lon),
+                        (ThisRecord.Lon - LookUp(MapArea, Floor=ThisRecord.Floor).Left) / 
+                        (LookUp(MapArea, Floor=ThisRecord.Floor).Right - LookUp(MapArea, Floor=ThisRecord.Floor).Left)
+                    ),
+                    "Y", If(
+                        !IsBlank(ThisRecord.Lat),
+                        1 - (ThisRecord.Lat - LookUp(MapArea, Floor=ThisRecord.Floor).Bottom) / 
+                        (LookUp(MapArea, Floor=ThisRecord.Floor).Top - LookUp(MapArea, Floor=ThisRecord.Floor).Bottom)
+                    )
+                )
+            );
+            
+            Clear(MapUserItems);
+            ForAll(
+                _UserItems,
+                Collect(
+                    MapUserItems,
+                    {
+                        Index: CountRows(MapUserItems),
+                        AccountEnabled : AccountEnabled,
+                        BusinessPhones : BusinessPhones,
+                        City : City,
+                        Color : Color,
+                        CompanyName : CompanyName,
+                        Country : Country,
+                        Department : Department,
+                        DisplayName : DisplayName,
+                        Floor: Floor,
+                        GivenName : GivenName,
+                        Id : Id,
+                        JobTitle : JobTitle,
+                        Lat : Lat,
+                        Lon : Lon,
+                        Mail : Mail,
+                        MailNickname : MailNickname,
+                        OfficeLocation : OfficeLocation,
+                        PostalCode : PostalCode,
+                        ProfileImage : ProfileImage,
+                        Surname : Surname,
+                        TelephoneNumber : TelephoneNumber,
+                        UserPrincipalName : UserPrincipalName,
+                        X : X,
+                        Y : Y,
+                        mobilePhone : mobilePhone
+                    }
+                )
+            );
+        Text: ="Update"
+        Width: =120
+        X: =FloorDropdown.X + FloorDropdown.Width + 8
+        Y: =FloorDropdown.Y
+        ZIndex: =5
+
+    FloorDropdown As dropdown:
+        Items: =Sort(Distinct(ConstMapItems.Floor, Floor), Result)
+        Width: =120
+        X: =FloorLabel.X + FloorLabel.Width
+        Y: =FloorLabel.Y
+        ZIndex: =6
+
+    FloorLabel As label:
+        Text: |-
+            ="Floor: "
+        Width: =60
+        X: =0*0
+        Y: =Initialize.Y
+        ZIndex: =7
+
+    Initialize As button:
+        OnSelect: |-
+            =If(
+                CountRows(ConstMapItems)=0
+                ,
+                Set(
+                    MapArea,
+                    Table(
+                        {Floor:  1, Top: 36.0, Bottom: 35.0, Left: 139.0, Right: 140.0},
+                        {Floor: 20, Top: 36.0, Bottom: 35.0, Left: 139.0, Right: 140.0}
+                    )
+                );
+            
+                Set(OurDomain, Last(Split(Office365ユーザー.MyProfileV2().userPrincipalName, "@")).Result);
+                ClearCollect(
+                    ConstMapItems,
+                    {UPN: "room2001@" & OurDomain, Label: "Room2001", Floor: 20, Shape: "Rectangle", X: 0, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2002@" & OurDomain, Label: "Room2002", Floor: 20, Shape: "Rectangle", X: 0.1, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2003@" & OurDomain, Label: "Room2003", Floor: 20, Shape: "Rectangle", X: 0.2, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2004@" & OurDomain, Label: "Room2004", Floor: 20, Shape: "Rectangle", X: 0.3, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2005@" & OurDomain, Label: "Room2005", Floor: 20, Shape: "Rectangle", X: 0.4, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2006@" & OurDomain, Label: "Room2006", Floor: 20, Shape: "Rectangle", X: 0.5, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2007@" & OurDomain, Label: "Room2007", Floor: 20, Shape: "Rectangle", X: 0.6, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2008@" & OurDomain, Label: "Room2008", Floor: 20, Shape: "Rectangle", X: 0.7, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2009@" & OurDomain, Label: "Room2009", Floor: 20, Shape: "Rectangle", X: 0.8, Y: 0, W: 0.1, H: 0.1},
+                    {UPN: "room2010@" & OurDomain, Label: "Room2010", Floor: 20, Shape: "Rectangle", X: 0.9, Y: 0, W: 0.1, H: 0.1},
+            
+                    {UPN: "room2011@" & OurDomain, Label: "Room2011", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.1, W: 0.1, H: 0.1},
+                    {UPN: "room2012@" & OurDomain, Label: "Room2012", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.1, W: 0.1, H: 0.1},
+                    {UPN: "room2013@" & OurDomain, Label: "Room2013", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.2, W: 0.1, H: 0.1},
+                    {UPN: "room2014@" & OurDomain, Label: "Room2014", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.3, W: 0.1, H: 0.1},
+                    {UPN: "room2015@" & OurDomain, Label: "Room2015", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.4, W: 0.1, H: 0.1},
+                    {UPN: "room2016@" & OurDomain, Label: "Room2016", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.5, W: 0.1, H: 0.1},
+                    {UPN: "room2017@" & OurDomain, Label: "Room2017", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.6, W: 0.1, H: 0.1},
+                    {UPN: "room2018@" & OurDomain, Label: "Room2018", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.7, W: 0.1, H: 0.1},
+                    {UPN: "room2019@" & OurDomain, Label: "Room2019", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.8, W: 0.1, H: 0.1},
+                    {UPN: "room2020@" & OurDomain, Label: "Room2020", Floor: 20, Shape: "Rectangle", X: 0, Y: 0.9, W: 0.1, H: 0.1},
+            
+                    {UPN: "room2021@" & OurDomain, Label: "Room2021", Floor: 20, Shape: "Circle", X: 0.5, Y: 0.6, W: 0.1, H: 0.1},
+                    {UPN: "room2022@" & OurDomain, Label: "Room2022", Floor: 20, Shape: "Circle", X: 0.7, Y: 0.7, W: 0.3, H: 0.3},
+                    
+                    {UPN: "room0101@" & OurDomain, Label: "Room0101", Floor: 1, Shape: "Rectangle", X: 0, Y: 0, W: 1.0, H: 0.1},
+                    {UPN: "room0102@" & OurDomain, Label: "Room0102", Floor: 1, Shape: "Rectangle", X: 0, Y: 0.1, W: 0.1, H: 0.1},
+                    {UPN: "room0103@" & OurDomain, Label: "Room0103", Floor: 1, Shape: "Rectangle", X: 0, Y: 0.2, W: 0.1, H: 0.1},
+            
+                    {UPN: "room0104@" & OurDomain, Label: "Room0104", Floor: 1, Shape: "Circle", X: 0.3, Y: 0.2, W: 0.5, H: 0.5}
+                );
+            
+                Set(
+                    ConstUserItems,
+                    AddColumns(
+                        Office365ユーザー.SearchUserV2().value,
+                        "ProfileImage",
+                        IfError(Office365ユーザー.UserPhoto(ThisRecord.UserPrincipalName), Blank())
+                    )
+                );
+            
+                Select(UpdateMapView);
+            )
+        Text: ="Initialize"
+        Width: =100
+        X: =-1.5 * Self.Width
+        Y: |
+            =0*0
+        ZIndex: =8
+
+    Toggle1 As toggleSwitch:
+        Default: =Parent.Visible
+        Height: =40
+        OnCheck: =Select(Initialize)
+        ShowLabel: =false
+        Width: =100
+        X: =-1.5 * Self.Width
+        Y: =-1 * Self.Height
+        ZIndex: =9
+

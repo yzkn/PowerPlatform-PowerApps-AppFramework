@@ -1,0 +1,201 @@
+InitializeComponent As CanvasComponent:
+    AppPublishedVersion: ="0.0.2"
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =80
+    KeyApp: =""
+    KeySolution: ="Yakata"
+    OnReset: =
+    Width: =80
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    InitializeToggle As toggleSwitch:
+        AccessibleLabel: ="初期化処理"
+        Default: =Parent.Visible
+        Height: |
+            =40
+        OnCheck: =If(!IsInitializeStarted, Set(IsInitializeStarted, true); Select(InitializeFunction))
+        ShowLabel: =true
+        TabIndex: =-1
+        Width: =80
+        ZIndex: =1
+
+    InitializeFunction As button:
+        Height: |
+            =40
+        OnSelect: |
+            =Set(isLoading, true);
+            
+            // 初期化処理
+            
+            // グローバル変数宣言
+            
+            // Dataverseから設定読み出し
+            Set(
+                KeySolution, 
+                If(
+                    !IsBlank(Parent.KeySolution),
+                    Parent.KeySolution,
+                    "Yakata"
+                )
+            );
+            Set(
+                KeyApp,
+                If(
+                    !IsBlank(Parent.KeyApp),
+                    Parent.KeyApp,
+                    "MyApp"
+                )
+            );
+            
+            Refresh(Logs);
+            Refresh(LogLevels);
+            Refresh(Resources);
+            Refresh(Preferences);
+            Refresh(PreferenceTypes);
+            Refresh(Strings);
+            
+            // Dataverseテーブルが空の場合は、既定値をDataverseにロードする
+            If(
+                Or(
+                    CountRows(LogLevels) = 0,
+                    CountRows(PreferenceTypes) = 0,
+                    CountRows(Preferences) = 0
+                )
+                ,
+                LoadDefaultPreferences.Run()
+            );
+            
+            // アプリごとの設定がなければソリューション全体の設定で上書き
+            Set(
+                AppPref,
+                {
+                    Administrators:
+                    If(
+                        !IsEmpty(Filter(Preferences, Key=KeyApp & "/User/Administrators")),
+                        Filter(Preferences,          Key=KeyApp & "/User/Administrators").Value,
+                        Filter(Preferences,          Key=KeySolution & "/User/Administrators").Value
+                    ),
+                    AppId:
+                    LookUp(Preferences, Key=KeyApp & "/Id").Value,
+                    Author:
+                    If(
+                        !IsBlank(LookUp(Preferences, Key=KeyApp & "/Author").Value),
+                        LookUp(Preferences,          Key=KeyApp & "/Author").Value,
+                        LookUp(Preferences,          Key=KeySolution & "/Author").Value
+                    ),
+                    BlueLightCutMode:
+                    If(
+                        !IsBlank(LookUp(Preferences, Key=KeyApp & "/BlueLightCutMode").Value),
+                        If(LookUp(Preferences,       Key=KeyApp & "/BlueLightCutMode").Value = "true", true, false),
+                        If(LookUp(Preferences,       Key=KeySolution & "/BlueLightCutMode").Value = "true", true, false)
+                    ),
+                    ContactsAppId:
+                    LookUp(Preferences, Key="ContactsApp/Id").Value,
+                    DebugMode:
+                    If(
+                        !IsBlank(LookUp(Preferences, Key=KeyApp & "/DebugMode").Value),
+                        If(LookUp(Preferences,       Key=KeyApp & "/DebugMode").Value = "true", true, false),
+                        If(LookUp(Preferences,       Key=KeySolution & "/DebugMode").Value = "true", true, false)
+                    ),
+                    LogViewerId:
+                    LookUp(Preferences, Key="LogViewer/Id").Value,
+                    MaintenanceMode:
+                    If(
+                        !IsBlank(LookUp(Preferences, Key=KeyApp & "/MaintenanceMode").Value),
+                        If(LookUp(Preferences,       Key=KeyApp & "/MaintenanceMode").Value = "true", true, false),
+                        If(LookUp(Preferences,       Key=KeySolution & "/MaintenanceMode").Value = "true", true, false)
+                    ),
+                    Version:
+                    If(
+                        !IsBlank(LookUp(Preferences, Key=KeyApp & "/Version").Value),
+                        LookUp(Preferences,          Key=KeyApp & "/Version").Value,
+                        LookUp(Preferences,          Key=KeySolution & "/Version").Value
+                    )
+                }
+            );
+            Set(
+                AppStr,
+                {
+                    MainMenu_About:
+                    If(
+                        !IsBlank(LookUp(Strings, And(Key="MainMenuAbout", Language=Language()), Value)),
+                        LookUp(Strings, And(Key="MainMenuAbout", Language=Language()), Value),
+                        LookUp(Strings, And(Key="MainMenuAbout", Language=""), Value)
+                    ),
+                    MainMenu_Log:
+                    If(
+                        !IsBlank(LookUp(Strings, And(Key="MainMenuLog", Language=Language()), Value)),
+                        LookUp(Strings, And(Key="MainMenuLog", Language=Language()), Value),
+                        LookUp(Strings, And(Key="MainMenuLog", Language=""), Value)
+                    ),
+                    NewVerwionExists:
+                    If(
+                        !IsBlank(LookUp(Strings, And(Key="NewVerwionExists", Language=Language()), Value)),
+                        LookUp(Strings, And(Key="NewVerwionExists", Language=Language()), Value),
+                        LookUp(Strings, And(Key="NewVerwionExists", Language=""), Value)
+                    )
+                }
+            );
+            
+            Set(IsAppAdministrators, Office365ユーザー.MyProfileV2().userPrincipalName in AppPref.Administrators);
+            
+            // アプリメタデータ読み出し
+            Set(AppMetadata, 作成者向けPowerApps.GetApp(AppPref.AppId));
+            Set(AppMetadataProperties, AppMetadata.properties);
+            Set(AppName, AppMetadataProperties.displayName);
+            
+            // クライアント環境情報取得
+            Set(clientInfo, ClientInfo.Run());
+            If(
+                AppPref.DebugMode,
+                Log.Run(
+                    Text(Now(), UTC),
+                    LookUp(LogLevels, Name="Debug").Name,
+                    "Initialization: Id:" & AppMetadata.id &
+                        " Type:" & AppMetadata.type &
+                        " Name: " & AppMetadata.name &
+                        " AppDate: " & AppMetadataProperties.appVersion & " " & AppMetadataProperties.lastModifiedTime & " " &
+                        AppMetadataProperties.lastModifiedBy.email & " " & AppMetadataProperties.createdTime &
+                        " IpAddress: " & If(!IsBlank(clientInfo.ipaddress), clientInfo.ipaddress, "-") &
+                        " UserAgent: " & If(!IsBlank(clientInfo.useragent), clientInfo.useragent, "-") &
+                        " Lang: " & Language(),
+                    KeySolution,
+                    KeyApp,
+                    "",
+                    "App.OnStart",
+                    ""
+                )
+            );
+            
+            If(
+                IsAppAdministrators,
+                Set(
+                    MenuItems,
+                    Table(
+                        {Key: "About", Icon: Icon.Help, Text: Substitute(AppStr.MainMenu_About, "{}", AppName)},
+                        {Key: "Log", Icon: Icon.LogJournal, Text: AppStr.MainMenu_Log}
+                    )
+                ),
+                Set(
+                    MenuItems,
+                    Table(
+                        {Key: "About", Icon: Icon.Help, Text: Substitute(AppStr.MainMenu_About, "{}", AppName)}
+                    )
+                )
+            );
+            
+            If(
+                Parent.AppPublishedVersion <> AppPref.Version,
+                Notify(AppStr.NewVerwionExists, NotificationType.Information, 5000)
+            );
+            
+            Set(isLoading, false);
+        Size: =12
+        TabIndex: =-1
+        Text: ="Initialize"
+        Width: =80
+        Y: =40
+        ZIndex: =2
+

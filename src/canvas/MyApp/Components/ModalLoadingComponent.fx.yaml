@@ -1,0 +1,33 @@
+ModalLoadingComponent As CanvasComponent:
+    Fill: =RGBA(0, 0, 0, 0)
+    Height: =If(ModalLoadingComponent.IsModalLoadingShowing, Max(App.Height, App.DesignHeight))
+    IsModalLoadingShowing: =true
+    Width: =If(ModalLoadingComponent.IsModalLoadingShowing, Max(App.Width, App.DesignWidth))
+    X: =0
+    Y: =0
+    ZIndex: =1
+
+    LoadingRectangle As rectangle:
+        Fill: =RGBA(0,0,0,0.75)
+        Height: =If(ModalLoadingComponent.IsModalLoadingShowing, Parent.Height, 0)
+        Visible: =ModalLoadingComponent.IsModalLoadingShowing
+        Width: =If(ModalLoadingComponent.IsModalLoadingShowing, Parent.Width, 0)
+        ZIndex: =1
+
+    LoadingImage As image:
+        Height: =If(ModalLoadingComponent.IsModalLoadingShowing, Parent.Height / 8, 0)
+        Image: =spinner
+        Visible: =ModalLoadingComponent.IsModalLoadingShowing
+        Width: =Self.Height
+        X: =If(ModalLoadingComponent.IsModalLoadingShowing, (Parent.Width - Self.Width) / 2, 0)
+        Y: =If(ModalLoadingComponent.IsModalLoadingShowing, (Parent.Height - Self.Height) / 2, 0)
+        ZIndex: =2
+
+    LoadingLabel As label:
+        Height: =If(ModalLoadingComponent.IsModalLoadingShowing, Parent.Height / 8, 0)
+        Text: =""
+        Width: =Self.Height
+        X: =If(ModalLoadingComponent.IsModalLoadingShowing, (Parent.Width - Self.Width) / 2, 0)
+        Y: =If(ModalLoadingComponent.IsModalLoadingShowing, (Parent.Height - Self.Height) / 2, 0)
+        ZIndex: =3
+

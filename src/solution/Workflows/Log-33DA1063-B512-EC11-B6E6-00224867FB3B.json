@@ -1,0 +1,183 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365users": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedoffice365users_30dcf"
+        },
+        "api": {
+          "name": "shared_office365users"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "ya_sharedcommondataserviceforapps_be81b"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "DateTime",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "日時を指定してください",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "Level",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "ログレベルを指定してください",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_2": {
+                  "title": "Message",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "ログ内容を指定してください",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "title": "Solution",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "ソリューションを指定してください",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_4": {
+                  "title": "App",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "アプリを指定してください",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_5": {
+                  "title": "Function",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "関数を指定してください",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_6": {
+                  "title": "Property",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "プロパティを指定してください",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_7": {
+                  "title": "Line",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "行数を指定してください",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2",
+                "text_3",
+                "text_4",
+                "text_5",
+                "text_6",
+                "text_7"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "マイ_プロフィールの取得_(V2)": {
+          "runAfter": {},
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_office365users",
+              "operationId": "MyProfile_V2",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365users"
+            },
+            "parameters": {},
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "新しい行を追加する": {
+          "runAfter": {
+            "変数を初期化する": [
+              "Succeeded"
+            ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "ya_logs",
+              "item/ya_datetime": "@formatDateTime(if(empty(triggerBody()?['text']), utcNow(), triggerBody()?['text']))",
+              "item/ya_id": "@take(concat(coalesce(outputs('マイ_プロフィールの取得_(V2)')?['body/userPrincipalName'], 'unknown'), ' ', triggerBody()?['text'], ' ', variables('GUID')), 256)",
+              "item/ya_app": "@take(coalesce(triggerBody()?['text_4'], ''), 4000)",
+              "item/ya_function": "@take(coalesce(triggerBody()?['text_5'], ''), 4000)",
+              "item/ya_level": "@take(coalesce(triggerBody()?['text_1'], ''), 4000)",
+              "item/ya_line": "@take(coalesce(triggerBody()?['text_7'], ''), 4000)",
+              "item/ya_logid": "@variables('GUID')",
+              "item/ya_message": "@take(coalesce(triggerBody()?['text_2'], ''), 4000)",
+              "item/ya_property": "@take(coalesce(triggerBody()?['text_6'], ''), 4000)",
+              "item/ya_solution": "@take(coalesce(triggerBody()?['text_3'], ''), 4000)"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "変数を初期化する": {
+          "runAfter": {
+            "マイ_プロフィールの取得_(V2)": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "GUID",
+                "type": "string",
+                "value": "@{guid()}"
+              }
+            ]
+          }
+        }
+      },
+      "outputs": {}
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

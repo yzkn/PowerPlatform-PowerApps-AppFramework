@@ -1,0 +1,20 @@
+"'Clock Screen' As screen":
+    Fill: =RGBA(0, 0, 0, 0)
+
+    Clock As ClockComponent:
+        Fill: =RGBA(255, 255, 255, 1)
+        Height: =Self.Width
+        Width: =Parent.Width * 0.8
+        X: =( Parent.Width - Self.Width ) /2
+        Y: =( Parent.Height - Self.Height ) / 2
+
+    Circle As circle:
+        BorderColor: =RGBA(0, 0, 0, 1)
+        BorderThickness: =5
+        Fill: =RGBA(0, 0, 0, 0)
+        Height: =Clock.Height + 40
+        Width: =Clock.Width + 40
+        X: =Clock.X - 20
+        Y: =Clock.Y - 20
+        ZIndex: =2
+
